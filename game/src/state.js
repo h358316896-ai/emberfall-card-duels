@@ -129,8 +129,10 @@ export function playCard(game, uid) {
   return true;
 }
 
-function strikeFoe(game, amount) {
-  const blocked = Math.min(game.foeBlock, amount);
+// One hit against the foe. A piercing hit skips Block entirely; either way
+// the damage that actually lands is returned, so Drain can feed on it.
+function strikeFoe(game, amount, pierce = false) {
+  const blocked = pierce ? 0 : Math.min(game.foeBlock, amount);
   game.foeBlock -= blocked;
   const through = amount - blocked;
   game.foeHp -= through;
@@ -143,6 +145,7 @@ function strikeFoe(game, amount) {
     game.foeFlash = 170;
   }
   sfx.hit(through >= 12);
+  return through;
 }
 
 function resolveCard(game, card) {
@@ -151,17 +154,27 @@ function resolveCard(game, card) {
       const hits = card.hits || 1;
       let per = card.power + (card.blockScale ? game.playerBlock : 0);
       if (game.combo >= 4) per += 2; // a deep combo sharpens every blade
-      for (let h = 0; h < hits; h++) strikeFoe(game, per);
+      let dealt = 0;
+      for (let h = 0; h < hits; h++) dealt += strikeFoe(game, per, card.pierce);
+      if (card.lifesteal && dealt > 0) { // Drain: heal back half of what landed
+        const heal = Math.floor(dealt / 2);
+        if (heal > 0) {
+          game.playerHp = Math.min(PLAYER_MAX_HP, game.playerHp + heal);
+          floatText(game, PLAYER_ANCHOR, `+${heal} DRAIN`, '#8fe06a', 32);
+          sfx.heal();
+        }
+      }
       if (card.burn) { game.foeBurn += card.burn; floatText(game, FOE_ANCHOR, `BURNING +${card.burn}`, '#c99aff', 28); }
       break;
     }
     case 'guard':
       game.playerBlock += card.power;
       floatText(game, PLAYER_ANCHOR, `+${card.power} BLOCK`, '#5db4ff', 34);
+      if (card.draw) { drawCards(game, card.draw); floatText(game, PLAYER_ANCHOR, `DRAW ${card.draw}`, '#8fe06a', 28); }
       sfx.block();
       break;
     case 'skill':
-      if (card.id === 'ember-siphon') { drawCards(game, card.power); floatText(game, PLAYER_ANCHOR, `DRAW ${card.power}`, '#8fe06a', 30); }
+      if (card.draw) { drawCards(game, card.draw); floatText(game, PLAYER_ANCHOR, `DRAW ${card.draw}`, '#8fe06a', 30); }
       else if (card.id === 'duellists-step') { game.energy += 1; drawCards(game, 1); floatText(game, PLAYER_ANCHOR, '+1 ENERGY', '#8fe06a', 30); }
       else {
         game.playerHp = Math.min(PLAYER_MAX_HP, game.playerHp + card.power);

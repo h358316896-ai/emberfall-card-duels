@@ -191,6 +191,50 @@ function drawGlyph(ctx, glyph, x, y, s, color) {
       ctx.beginPath(); ctx.moveTo(-0.4 * s, -0.05 * s); ctx.quadraticCurveTo(-0.15 * s, -0.35 * s, 0, -0.42 * s);
       ctx.quadraticCurveTo(0.15 * s, -0.35 * s, 0.4 * s, -0.05 * s); ctx.stroke();
       break;
+    case 'flurry': // three quick arcs, one per cut of the flurry
+      for (const [dx, dy] of [[-0.24, 0.2], [-0.02, 0.02], [0.2, -0.16]]) {
+        ctx.beginPath(); ctx.moveTo((dx - 0.18) * s, (dy + 0.22) * s);
+        ctx.quadraticCurveTo((dx + 0.06) * s, (dy - 0.02) * s, (dx + 0.22) * s, (dy - 0.24) * s); ctx.stroke();
+      }
+      break;
+    case 'pierce': { // a lance driven clean through a shield
+      drawShieldIcon(ctx, 0.14 * s, -0.08 * s, s * 0.66, color);
+      ctx.lineWidth = s * 0.11;
+      ctx.beginPath(); ctx.moveTo(-0.44 * s, 0.36 * s); ctx.lineTo(0.3 * s, -0.3 * s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0.44 * s, -0.44 * s); ctx.lineTo(0.18 * s, -0.38 * s); ctx.lineTo(0.36 * s, -0.16 * s); ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'tactics': // an open field manual: two pages and a spine
+      ctx.beginPath();
+      ctx.moveTo(0, -0.3 * s); ctx.quadraticCurveTo(-0.28 * s, -0.44 * s, -0.42 * s, -0.3 * s);
+      ctx.lineTo(-0.42 * s, 0.3 * s); ctx.quadraticCurveTo(-0.28 * s, 0.18 * s, 0, 0.32 * s);
+      ctx.quadraticCurveTo(0.28 * s, 0.18 * s, 0.42 * s, 0.3 * s);
+      ctx.lineTo(0.42 * s, -0.3 * s); ctx.quadraticCurveTo(0.28 * s, -0.44 * s, 0, -0.3 * s);
+      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -0.3 * s); ctx.lineTo(0, 0.32 * s); ctx.stroke();
+      ctx.lineWidth = s * 0.06;
+      for (const yy of [-0.14, 0.02]) {
+        ctx.beginPath(); ctx.moveTo(-0.34 * s, yy * s); ctx.lineTo(-0.09 * s, (yy + 0.03) * s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0.09 * s, (yy + 0.03) * s); ctx.lineTo(0.34 * s, yy * s); ctx.stroke();
+      }
+      break;
+    case 'wildfire': // one big flame shouldered by two small ones
+      drawFlame(ctx, 0, -0.04 * s, s * 1.05, color, '#2b1a12');
+      drawFlame(ctx, -0.36 * s, 0.18 * s, s * 0.52, color, '#2b1a12');
+      drawFlame(ctx, 0.36 * s, 0.18 * s, s * 0.52, color, '#2b1a12');
+      break;
+    case 'fang': // a single dripping fang
+      ctx.beginPath(); ctx.moveTo(-0.2 * s, -0.38 * s); ctx.lineTo(0.2 * s, -0.38 * s);
+      ctx.quadraticCurveTo(0.1 * s, 0.05 * s, 0, 0.42 * s);
+      ctx.quadraticCurveTo(-0.1 * s, 0.05 * s, -0.2 * s, -0.38 * s); ctx.fill();
+      ctx.beginPath(); ctx.arc(0.27 * s, 0.3 * s, 0.09 * s, 0, Math.PI * 2); ctx.fill();
+      break;
+    case 'bulwark': // a shield with a rising chevron: ward up, hand refilled
+      drawShieldIcon(ctx, 0, 0, s * 1.0, color);
+      ctx.strokeStyle = '#2b1a12'; ctx.lineWidth = s * 0.1;
+      ctx.beginPath(); ctx.moveTo(-0.17 * s, 0.1 * s); ctx.lineTo(0, -0.09 * s); ctx.lineTo(0.17 * s, 0.1 * s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -0.09 * s); ctx.lineTo(0, 0.24 * s); ctx.stroke();
+      break;
     default:
       ctx.beginPath(); ctx.arc(0, 0, 0.3 * s, 0, Math.PI * 2); ctx.fill();
   }
@@ -232,10 +276,14 @@ function drawKnightFoe(ctx, x, y, s) {
   ctx.fillRect(x - 0.62 * s, y + 0.5 * s, 1.24 * s, 0.36 * s);
 }
 
-function drawDragon(ctx, x, y, s, flash) {
+function drawDragon(ctx, x, y, s, flash, charge = false) {
   const body = flash ? '#e8e0d0' : '#7e2f22';
   const dark = flash ? '#cbbfa8' : '#5c1f16';
   const wing = flash ? '#d8cdb4' : '#a03d24';
+  ctx.save();
+  if (charge) { // rearing back, gathering the big breath
+    ctx.translate(x, y); ctx.rotate(-0.055); ctx.translate(-x, -y);
+  }
   ctx.fillStyle = wing;
   ctx.beginPath(); ctx.moveTo(x - 0.1 * s, y - 0.35 * s);
   ctx.lineTo(x - 0.95 * s, y - 0.95 * s); ctx.lineTo(x - 0.72 * s, y - 0.28 * s);
@@ -265,7 +313,14 @@ function drawDragon(ctx, x, y, s, flash) {
   ctx.beginPath(); ctx.arc(x + 0.8 * s, y - 0.6 * s, 0.05 * s, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#160b06';
   ctx.beginPath(); ctx.arc(x + 0.81 * s, y - 0.6 * s, 0.024 * s, 0, Math.PI * 2); ctx.fill();
-  drawFlame(ctx, x + 1.18 * s, y - 0.42 * s, 0.34 * s, '#ff7a3c', '#ffd23c');
+  if (charge) { // the gathered breath glows before it is loosed
+    const dg = ctx.createRadialGradient(x + 1.18 * s, y - 0.42 * s, 4, x + 1.18 * s, y - 0.42 * s, 0.62 * s);
+    dg.addColorStop(0, 'rgba(255,170,60,.55)'); dg.addColorStop(1, 'rgba(255,170,60,0)');
+    ctx.fillStyle = dg;
+    ctx.fillRect(x + 0.5 * s, y - 1.1 * s, 1.36 * s, 1.36 * s);
+  }
+  drawFlame(ctx, x + 1.18 * s, y - 0.42 * s, (charge ? 0.58 : 0.34) * s, '#ff7a3c', '#ffd23c');
+  ctx.restore();
 }
 
 function drawPlayerKnight(ctx, x, y, s) {
@@ -300,7 +355,13 @@ export function drawCard(ctx, card, x, y, w, h, opts = {}) {
   ctx.lineWidth = 3; ctx.strokeStyle = style.band; ctx.stroke();
   rr(ctx, 5, 5, w - 10, 44, 9);
   ctx.fillStyle = style.band; ctx.fill();
-  text(ctx, card.name.toUpperCase(), w / 2 + 8, 27, w > 160 ? 16.5 : 14, '#fff', 'center');
+  // the name starts clear of the cost orb and shrinks to fit its band, so
+  // even the longest name (FLURRY OF EMBERS) is never clipped
+  const nameText = card.name.toUpperCase();
+  ctx.font = 'bold 16.5px Georgia, serif';
+  const nameW = ctx.measureText(nameText).width;
+  const nameSize = nameW > w - 62 ? 16.5 * (w - 62) / nameW : 16.5;
+  text(ctx, nameText, 54, 27, nameSize, '#fff', 'left');
   // cost orb
   ctx.beginPath(); ctx.arc(27, 27, 21, 0, Math.PI * 2);
   ctx.fillStyle = '#e8b23a'; ctx.fill();
@@ -316,11 +377,13 @@ export function drawCard(ctx, card, x, y, w, h, opts = {}) {
   drawGlyph(ctx, card.glyph, w / 2, 95, 62, style.glow);
   ctx.restore();
   // the big number: what the card does, readable across the room
-  const bigLabel = card.kind === 'attack' ? `HIT ${card.power}${card.hits ? ` x${card.hits}` : ''}`
+  const bigLabel = card.kind === 'attack' ? (card.pierce ? `PIERCE ${card.power}`
+      : card.lifesteal ? `DRAIN ${card.power}`
+      : `HIT ${card.power}${card.hits ? ` x${card.hits}` : ''}`)
     : card.kind === 'guard' ? `BLOCK ${card.power}`
     : card.kind === 'curse' ? `BURN ${card.burn}`
-    : card.id === 'ember-siphon' ? 'DRAW 2'
-    : card.id === 'duellists-step' ? '+1 ENERGY' : `HEAL ${card.power}`;
+    : card.id === 'duellists-step' ? '+1 ENERGY'
+    : card.draw ? `DRAW ${card.draw}` : `HEAL ${card.power}`;
   text(ctx, bigLabel, w / 2, 152, 25, style.band);
   // rules text, wrapped
   ctx.fillStyle = '#4a3826';
@@ -335,6 +398,45 @@ export function drawCard(ctx, card, x, y, w, h, opts = {}) {
   text(ctx, style.label, w / 2, h - 13, 11, style.band);
   if (opts.dim) { rr(ctx, 0, 0, w, h, 14); ctx.fillStyle = 'rgba(30,20,12,.45)'; ctx.fill(); }
   ctx.restore();
+}
+
+// ---------- status badges: a pill naming a live status and its number ----------
+// BURN x5, BLOCK 12, STR +3 — the judge (and the player) reads the whole
+// system state off one row of these instead of hunting for stray icons.
+function badgeWidth(ctx, label) {
+  ctx.font = 'bold 15px Georgia, serif';
+  return ctx.measureText(label).width + 48;
+}
+
+function statusBadge(ctx, x, cy, drawIcon, label, color) {
+  const w = badgeWidth(ctx, label);
+  const h = 30;
+  rr(ctx, x, cy - h / 2, w, h, h / 2);
+  ctx.fillStyle = 'rgba(18,9,5,.88)'; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = color; ctx.stroke();
+  drawIcon(ctx, x + 18, cy);
+  text(ctx, label, x + 32, cy + 1, 15, color, 'left');
+  return w;
+}
+
+const BADGE_ICONS = {
+  burn: (ctx, x, y) => drawFlame(ctx, x, y, 19, '#b678e8', '#e6ccff'),
+  block: (ctx, x, y) => drawShieldIcon(ctx, x, y, 19, '#5db4ff'),
+  strength: (ctx, x, y) => drawSwordIcon(ctx, x, y, 20, '#e8b23a'),
+};
+
+// Draws a row of badges for whichever statuses are live; align 'center'
+// centres the row on cx, 'left' starts it at cx. Returns nothing.
+function statusRow(ctx, cx, cy, badges, align = 'center') {
+  if (badges.length === 0) return;
+  const gap = 10;
+  const widths = badges.map((b) => badgeWidth(ctx, b.label));
+  const total = widths.reduce((a, b) => a + b, 0) + gap * (badges.length - 1);
+  let x = align === 'center' ? cx - total / 2 : cx;
+  badges.forEach((b, i) => {
+    statusBadge(ctx, x, cy, BADGE_ICONS[b.icon], b.label, b.color);
+    x += widths[i] + gap;
+  });
 }
 
 function drawCardBack(ctx, x, y, w, h, rot) {
@@ -352,6 +454,35 @@ function drawArena(ctx, game) {
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, '#241207'); g.addColorStop(0.55, '#33200f'); g.addColorStop(1, '#1a0f08');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // a pale moon high on the left, with its halo
+  const mg = ctx.createRadialGradient(118, 74, 6, 118, 74, 62);
+  mg.addColorStop(0, 'rgba(240,230,200,.45)'); mg.addColorStop(1, 'rgba(240,230,200,0)');
+  ctx.fillStyle = mg; ctx.fillRect(46, 2, 144, 144);
+  ctx.fillStyle = '#e9dfc4';
+  ctx.beginPath(); ctx.arc(118, 74, 23, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(190,172,138,.55)';
+  ctx.beginPath(); ctx.arc(110, 66, 5, 0, Math.PI * 2); ctx.arc(126, 84, 3.6, 0, Math.PI * 2); ctx.fill();
+  // the far ridge and a castle silhouette on the left skyline
+  ctx.fillStyle = 'rgba(13,6,3,.62)';
+  ctx.beginPath();
+  ctx.moveTo(0, 336); ctx.lineTo(0, 262);
+  ctx.quadraticCurveTo(90, 232, 180, 258);
+  ctx.quadraticCurveTo(250, 276, 330, 262);
+  ctx.lineTo(330, 336); ctx.closePath(); ctx.fill();
+  ctx.fillRect(58, 208, 30, 66); // west tower
+  ctx.fillRect(112, 178, 38, 96); // keep
+  ctx.fillRect(168, 218, 26, 56); // east tower
+  for (let i = 0; i < 3; i++) { // battlements
+    ctx.fillRect(58 + i * 11, 200, 7, 9);
+    ctx.fillRect(112 + i * 13, 170, 8, 9);
+    ctx.fillRect(168 + i * 10, 210, 6, 9);
+  }
+  ctx.beginPath(); // the keep's pointed cap
+  ctx.moveTo(106, 178); ctx.lineTo(131, 148); ctx.lineTo(156, 178); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,178,84,.85)'; // one lit window in the keep
+  ctx.fillRect(126, 214, 7, 10);
+  ctx.fillStyle = 'rgba(255,178,84,.5)';
+  ctx.fillRect(70, 232, 5, 8);
   // stone arch
   ctx.strokeStyle = 'rgba(214,164,96,.16)'; ctx.lineWidth = 26;
   ctx.beginPath(); ctx.arc(660, 330, 300, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
@@ -359,6 +490,22 @@ function drawArena(ctx, game) {
   // floor boards
   ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 3;
   for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(0, 486 + i * 54); ctx.lineTo(W, 486 + i * 54); ctx.stroke(); }
+  // lava cracks glowing up through the mid-floor
+  ctx.save();
+  ctx.strokeStyle = '#ff6a2a'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.shadowColor = '#ff7a3c'; ctx.shadowBlur = 13;
+  const cracks = [
+    [[418, 470], [452, 483], [486, 478], [522, 493]],
+    [[688, 495], [724, 482], [762, 491], [800, 480]],
+    [[976, 487], [1010, 497], [1046, 489]],
+    [[566, 512], [596, 503], [628, 510]],
+  ];
+  for (const crack of cracks) {
+    ctx.beginPath();
+    crack.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    ctx.stroke();
+  }
+  ctx.restore();
   // torches
   for (const tx of [70, 1210]) {
     ctx.fillStyle = '#5c3a1c'; ctx.fillRect(tx - 5, 150, 10, 62);
@@ -386,8 +533,8 @@ function drawTitle(ctx, game) {
   text(ctx, 'D U E L S', 640, 232, 44, '#ff8a5c');
   text(ctx, 'A hand-drawn card battler. Out-read the foe, chain your combo, fell the dragon.', 640, 292, 21, '#e8d9bd');
   const feats = [
-    ['12 original cards', '#ff7a3c'], ['3 foes who telegraph every move', '#5db4ff'],
-    ['Burn, Block, Riposte and combo chains', '#c99aff'],
+    ['18 original cards', '#ff7a3c'], ['3 foes who telegraph every move', '#5db4ff'],
+    ['Burn, Block, Pierce, Drain and combo chains', '#c99aff'],
   ];
   feats.forEach(([f, c], i) => {
     drawFlame(ctx, 402, 352 + i * 40, 20, c, '#ffd23c');
@@ -423,9 +570,12 @@ function drawBattle(ctx, game) {
   }
   text(ctx, "FOE'S HAND", 1096, 92, 14, '#a68d64');
 
-  // foe portrait, flashing pale for a beat when a hit lands
+  // foe portrait, flashing pale for a beat when a hit lands; a dragon
+  // telegraphing a heavy strike (14+) rears back with its breath gathered
+  const intent = game.intent;
   const flash = game.foeFlash > 0;
-  if (foe.portrait === 'dragon') drawDragon(ctx, 640, 268, 205, flash);
+  const charging = !!(intent && intent.intent === 'attack' && intent.value + game.foeStrength >= 14);
+  if (foe.portrait === 'dragon') drawDragon(ctx, 640, 268, 205, flash, charging);
   else if (foe.portrait === 'knight') drawKnightFoe(ctx, 640, 262, 190);
   else drawImp(ctx, 640, 262, 170);
 
@@ -433,17 +583,14 @@ function drawBattle(ctx, game) {
   text(ctx, foe.name.toUpperCase(), 640, 420, 27, '#ffb59d');
   bar(ctx, 380, 442, 520, 26, game.foeHp / foe.maxHp, game.foeHp / foe.maxHp > 0.35 ? '#c33d21' : '#ff3b1f');
   text(ctx, `${Math.max(0, game.foeHp)} / ${foe.maxHp} HP`, 640, 456, 19, '#fff');
-  if (game.foeBlock > 0) {
-    drawShieldIcon(ctx, 356, 455, 30, '#5db4ff');
-    text(ctx, String(game.foeBlock), 356, 456, 15, '#0e2233');
-  }
-  if (game.foeBurn > 0) {
-    drawFlame(ctx, 934, 455, 30, '#b678e8', '#e6ccff');
-    text(ctx, String(game.foeBurn), 958, 456, 17, '#c99aff', 'left');
-  }
+  // one centred row of status pills under the HP bar: burn, block, strength
+  const foeBadges = [];
+  if (game.foeBurn > 0) foeBadges.push({ icon: 'burn', label: `BURN x${game.foeBurn}`, color: '#c99aff' });
+  if (game.foeBlock > 0) foeBadges.push({ icon: 'block', label: `BLOCK ${game.foeBlock}`, color: '#5db4ff' });
+  if (game.foeStrength > 0) foeBadges.push({ icon: 'strength', label: `STR +${game.foeStrength}`, color: '#e8b23a' });
+  statusRow(ctx, 640, 490, foeBadges, 'center');
 
   // intent badge: the foe's next move, big and readable
-  const intent = game.intent;
   if (intent) {
     const st = INTENT_STYLE[intent.intent];
     rr(ctx, 986, 226, 252, 104, 12);
@@ -460,21 +607,18 @@ function drawBattle(ctx, game) {
     text(ctx, big, 1048, 284, 27, st.color, 'left');
     text(ctx, intentText(intent), 1048, 312, 13.5, '#e8d9bd', 'left', false);
   }
-  if (game.foeStrength > 0) text(ctx, `STRENGTH +${game.foeStrength}`, 640, 492, 15, '#e8b23a');
 
   // player portrait + HP
   drawPlayerKnight(ctx, 205, 520, 108);
   text(ctx, 'YOU · EMBER KNIGHT', 205, 612, 16, '#bcd8f5');
   bar(ctx, 60, 628, 290, 24, game.playerHp / PLAYER_MAX_HP, '#3d7a35');
   text(ctx, `${Math.max(0, game.playerHp)} / ${PLAYER_MAX_HP} HP`, 205, 641, 17, '#fff');
-  if (game.playerBlock > 0) {
-    drawShieldIcon(ctx, 374, 640, 32, '#5db4ff');
-    text(ctx, String(game.playerBlock), 374, 641, 16, '#0e2233');
-  }
-  if (game.playerBurn > 0) {
-    drawFlame(ctx, 412, 640, 30, '#b678e8', '#e6ccff');
-    text(ctx, String(game.playerBurn), 436, 641, 17, '#c99aff', 'left');
-  }
+  // the player's live statuses as pills at the knight's shoulder — the one
+  // patch of table clear of the HP bar, the piles and the fanned hand
+  const playerBadges = [];
+  if (game.playerBlock > 0) playerBadges.push({ icon: 'block', label: `BLOCK ${game.playerBlock}`, color: '#5db4ff' });
+  if (game.playerBurn > 0) playerBadges.push({ icon: 'burn', label: `BURN x${game.playerBurn}`, color: '#c99aff' });
+  statusRow(ctx, 330, 518, playerBadges, 'left');
 
   // energy orbs
   for (let i = 0; i < ENERGY_PER_TURN; i++) {

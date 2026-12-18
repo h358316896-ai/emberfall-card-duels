@@ -26,7 +26,7 @@ export const CARD_LIBRARY = [
     text: 'Gain 15 Block.', glyph: 'wall' },
   { id: 'mending-charm', name: 'Mending Charm', cost: 1, kind: 'skill', power: 5,
     text: 'Heal 5 HP.', glyph: 'leaf' },
-  { id: 'ember-siphon', name: 'Ember Siphon',  cost: 0, kind: 'skill',  power: 2,
+  { id: 'ember-siphon', name: 'Ember Siphon',  cost: 0, kind: 'skill',  power: 2, draw: 2,
     text: 'Draw 2 cards.', glyph: 'spiral' },
   { id: 'kindling-curse', name: 'Kindling Curse', cost: 1, kind: 'curse', power: 3, burn: 3,
     text: 'Set 3 Burning. It bites every turn.', glyph: 'curse' },
@@ -36,10 +36,23 @@ export const CARD_LIBRARY = [
     text: 'Deal 4 + your Block as damage.', glyph: 'riposte' },
   { id: 'phoenix-heart', name: 'Phoenix Heart', cost: 2, kind: 'skill', power: 9,
     text: 'Heal 9 HP and cleanse your Burning.', glyph: 'phoenix' },
+  { id: 'flurry-of-embers', name: 'Flurry of Embers', cost: 1, kind: 'attack', power: 2, hits: 3,
+    text: 'Deal 2 damage three times. A combo feast.', glyph: 'flurry' },
+  { id: 'dragonpiercer', name: 'Dragonpiercer', cost: 2, kind: 'attack', power: 9, pierce: true,
+    text: 'Deal 9 damage. Ignores Block entirely.', glyph: 'pierce' },
+  { id: 'battle-tactics', name: 'Battle Tactics', cost: 1, kind: 'skill', power: 3, draw: 3,
+    text: 'Draw 3 cards. A full hand is a full plan.', glyph: 'tactics' },
+  { id: 'wildfire',     name: 'Wildfire',      cost: 2, kind: 'curse', power: 5, burn: 5,
+    text: 'Set 5 Burning. It bites every turn.', glyph: 'wildfire' },
+  { id: 'bloodfeast-fang', name: 'Bloodfeast Fang', cost: 2, kind: 'attack', power: 8, lifesteal: true,
+    text: 'Deal 8 damage. Heal for half of what lands.', glyph: 'fang' },
+  { id: 'bulwark-surge', name: 'Bulwark Surge', cost: 1, kind: 'guard', power: 6, draw: 1,
+    text: 'Gain 6 Block and draw 1 card.', glyph: 'bulwark' },
 ];
 
 // The starter deck the run begins with: two copies of the basics, one of
-// each trick, so an early hand already offers a real decision.
+// each trick — and, since the deck grew to twenty, one of each of the six
+// new arts (multi-hit, Pierce, Drain, deep draws) so they show up early.
 export function buildStarterDeck() {
   const byId = new Map(CARD_LIBRARY.map((c) => [c.id, c]));
   const ids = [
@@ -47,6 +60,8 @@ export function buildStarterDeck() {
     'aegis-guard', 'aegis-guard', 'iron-wall', 'mending-charm',
     'ember-siphon', 'kindling-curse', 'duellists-step', 'riposte',
     'ember-nova', 'phoenix-heart',
+    'flurry-of-embers', 'dragonpiercer', 'battle-tactics',
+    'wildfire', 'bloodfeast-fang', 'bulwark-surge',
   ];
   return ids.map((id, i) => ({ ...byId.get(id), uid: `${id}#${i}` }));
 }

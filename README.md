@@ -8,14 +8,19 @@
 in the browser. You are the Ember Knight: climb three stages against foes who
 telegraph every move, and fell the Ashen Dragon.
 
-- **12 original cards** — attacks, guards, heals and curses with big readable
+- **18 original cards** — attacks, guards, heals and curses with big readable
   numbers: Ember Slash, Heavy Maul, Twin Fangs, Ember Nova, Aegis Guard,
   Iron Wall, Riposte (damage scales with your Block), Phoenix Heart and more.
+- **New arts in the deck** — Flurry of Embers (three cuts that feed the
+  combo), Dragonpiercer (Pierce: ignores Block), Bloodfeast Fang (Drain:
+  heal back half of what lands), Wildfire (5 Burning), Battle Tactics
+  (draw 3) and Bulwark Surge (Block that refills your hand).
 - **Readable opponents** — every foe shows its next move (ATTACK 16, BLOCK 12,
   IGNITE 3…) so each hand is a decision: block the big hit, race it, or burn
   the foe down first.
 - **Systems that combine** — 3 energy a turn, a combo counter that sharpens
-  your blades at x4, Burning that ticks every turn, draw and discard piles,
+  your blades at x4, Burning that ticks every turn, live status pills
+  (BURN x5 · BLOCK 12 · STR +3) under each HP bar, draw and discard piles,
   and a three-stage climb (Bramble Imp → Cinder Knight → Ashen Dragon).
 - **Feel** — cards fly to the foe, damage numbers burst, the screen shakes on
   heavy hits, and every sound is synthesised live with WebAudio. No assets,
