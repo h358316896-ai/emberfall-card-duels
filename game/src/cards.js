@@ -48,11 +48,18 @@ export const CARD_LIBRARY = [
     text: 'Deal 8 damage. Heal for half of what lands.', glyph: 'fang' },
   { id: 'bulwark-surge', name: 'Bulwark Surge', cost: 1, kind: 'guard', power: 6, draw: 1,
     text: 'Gain 6 Block and draw 1 card.', glyph: 'bulwark' },
+  { id: 'thornmail-aegis', name: 'Thornmail Aegis', cost: 1, kind: 'guard', power: 7, thorns: 3,
+    text: 'Gain 7 Block and Thorns 3 until your next turn.', glyph: 'thorns' },
+  { id: 'soulfire-overload', name: 'Soulfire Overload', cost: 2, kind: 'attack', power: 16, selfHarm: 5,
+    text: 'Deal 16 damage. The recoil costs you 5 HP.', glyph: 'overload' },
+  { id: 'rallying-banner', name: 'Rallying Banner', cost: 1, kind: 'skill', power: 2, strength: 2,
+    text: 'Raise your banner: +2 Strength for the whole battle.', glyph: 'banner' },
 ];
 
 // The starter deck the run begins with: two copies of the basics, one of
-// each trick — and, since the deck grew to twenty, one of each of the six
-// new arts (multi-hit, Pierce, Drain, deep draws) so they show up early.
+// each trick — and, since the deck grew to twenty-three, one of each of
+// the nine new arts (multi-hit, Pierce, Drain, deep draws, Thorns,
+// Overload, the Banner) so they show up early.
 export function buildStarterDeck() {
   const byId = new Map(CARD_LIBRARY.map((c) => [c.id, c]));
   const ids = [
@@ -62,6 +69,7 @@ export function buildStarterDeck() {
     'ember-nova', 'phoenix-heart',
     'flurry-of-embers', 'dragonpiercer', 'battle-tactics',
     'wildfire', 'bloodfeast-fang', 'bulwark-surge',
+    'thornmail-aegis', 'soulfire-overload', 'rallying-banner',
   ];
   return ids.map((id, i) => ({ ...byId.get(id), uid: `${id}#${i}` }));
 }

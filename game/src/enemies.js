@@ -1,4 +1,4 @@
-// enemies.js — the three foes of the Emberfall climb, weakest to the Boss.
+// enemies.js — the five foes of the Emberfall climb, weakest to the Boss.
 // Every foe telegraphs its next move as an intent the player can read and
 // counter during their turn: a sword with a number means an attack for that
 // much, a shield means it will raise Block, a flame means it will set the
@@ -23,7 +23,18 @@ export const FOES = [
     taunt: 'It guards the gate with a stolen spoon.',
   },
   {
-    id: 'cinder-knight', name: 'Cinder Knight', title: 'Stage 2 · The Fallen Guard',
+    id: 'ember-wraith', name: 'Ember Wraith', title: 'Stage 2 · The Ash Wraith',
+    maxHp: 38, handSize: 3, portrait: 'wraith',
+    moves: [
+      { intent: 'attack', value: 6, weight: 4 },
+      { intent: 'attack', value: 9, weight: 2 },
+      { intent: 'defend', value: 8, weight: 2 },
+      { intent: 'burn', value: 2, weight: 3 },
+    ],
+    taunt: 'It wears the ashes of the last knight who climbed.',
+  },
+  {
+    id: 'cinder-knight', name: 'Cinder Knight', title: 'Stage 3 · The Fallen Guard',
     maxHp: 46, handSize: 4, portrait: 'knight',
     moves: [
       { intent: 'attack', value: 8, weight: 4 },
@@ -34,13 +45,24 @@ export const FOES = [
     taunt: 'His armour still smoulders from the last duel.',
   },
   {
-    id: 'ashen-dragon', name: 'Ashen Dragon', title: 'Stage 3 · BOSS of Emberfall',
-    maxHp: 72, handSize: 5, portrait: 'dragon',
+    id: 'thornback-golem', name: 'Thornback Golem', title: 'Stage 4 · ELITE of the Cinder Deep',
+    maxHp: 64, handSize: 4, portrait: 'golem', thorns: 2,
+    moves: [
+      { intent: 'attack', value: 10, weight: 4 },
+      { intent: 'attack', value: 14, weight: 2 },
+      { intent: 'defend', value: 12, weight: 3 },
+      { intent: 'buff', value: 2, weight: 1 },
+    ],
+    taunt: 'Every blow you land, its thorns answer. Chip it, burn it, pierce it.',
+  },
+  {
+    id: 'ashen-dragon', name: 'Ashen Dragon', title: 'Stage 5 · BOSS of Emberfall',
+    maxHp: 68, handSize: 5, portrait: 'dragon',
     moves: [
       { intent: 'attack', value: 12, weight: 4 },
-      { intent: 'attack', value: 16, weight: 2 },
+      { intent: 'attack', value: 14, weight: 2 },
       { intent: 'defend', value: 12, weight: 2 },
-      { intent: 'burn', value: 3, weight: 2 },
+      { intent: 'burn', value: 2, weight: 2 },
       { intent: 'buff', value: 3, weight: 1 },
     ],
     taunt: 'Every card you own, it has eaten a hundred of.',

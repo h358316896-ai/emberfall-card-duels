@@ -14,7 +14,7 @@ function handOf(ids) {
 
 export function stageShot(game, which) {
   if (which === 'boss') {
-    startStage(game, 2); // the Ashen Dragon
+    startStage(game, FOES.length - 1); // the Ashen Dragon, final stage
     game.screen = 'battle';
     game.foeHp = 9;
     game.foeBurn = 5;
@@ -22,14 +22,16 @@ export function stageShot(game, which) {
     game.playerHp = 17;
     game.playerBlock = 12;
     game.playerBurn = 2;
+    game.playerThorns = 3;
+    game.playerStrength = 2;
     game.energy = 2;
     game.combo = 6;
-    game.turn = 7;
-    game.score = 1240;
-    game.intent = { intent: 'attack', value: 16 }; // + STR 3: the badge reads ATTACK 19
-    game.hand = handOf(['flurry-of-embers', 'dragonpiercer', 'aegis-guard', 'wildfire', 'riposte']);
+    game.turn = 9;
+    game.score = 2680;
+    game.intent = { intent: 'attack', value: 14 }; // + STR 3: the badge reads ATTACK 17
+    game.hand = handOf(['flurry-of-embers', 'dragonpiercer', 'wildfire', 'soulfire-overload', 'thornmail-aegis']);
     game.deck = handOf(['ember-slash', 'iron-wall', 'kindling-curse']);
-    game.discard = handOf(['ember-slash', 'ember-siphon', 'aegis-guard', 'heavy-maul', 'twin-fangs', 'mending-charm', 'ember-nova']);
+    game.discard = handOf(['ember-slash', 'ember-siphon', 'aegis-guard', 'heavy-maul', 'twin-fangs', 'mending-charm', 'ember-nova', 'rallying-banner', 'battle-tactics', 'bulwark-surge']);
     const fang = { ...CARD_LIBRARY.find((c) => c.id === 'bloodfeast-fang'), uid: 'shot-fang' };
     // a long life puts the frozen moment at k≈0.96 of the flight: the card
     // is at the dragon's chest, clear of the foe's name and HP numbers.
@@ -41,20 +43,30 @@ export function stageShot(game, which) {
       { x: 452, y: 196, text: 'BURNING +5', color: '#c99aff', size: 27, t: 120, life: 1150 },
       { x: 208, y: 474, text: '+4 DRAIN', color: '#8fe06a', size: 30, t: 120, life: 1150 },
     ];
+    // impact sparks frozen mid-burst around the dragon and the knight
+    game.sparks = [
+      { x: 690, y: 215, vx: 120, vy: -80, t: 60, life: 700, color: '#ffb347', size: 3.4 },
+      { x: 636, y: 252, vx: -150, vy: -40, t: 60, life: 700, color: '#ffd23c', size: 2.8 },
+      { x: 716, y: 268, vx: 170, vy: 30, t: 60, life: 700, color: '#ff7a3c', size: 3 },
+      { x: 660, y: 196, vx: 40, vy: -160, t: 60, life: 700, color: '#ffb347', size: 2.6 },
+      { x: 606, y: 232, vx: -90, vy: 90, t: 60, life: 700, color: '#ffd23c', size: 2.4 },
+      { x: 228, y: 512, vx: -110, vy: -60, t: 60, life: 700, color: '#a8d94e', size: 2.6 },
+      { x: 186, y: 540, vx: 90, vy: -110, t: 60, life: 700, color: '#a8d94e', size: 2.2 },
+    ];
     game.banner = null;
-    game.message = FOES[2].taunt;
+    game.message = FOES[FOES.length - 1].taunt;
   } else if (which === 'win') {
     game.screen = 'victory';
-    game.foe = FOES[2];
+    game.foe = FOES[FOES.length - 1];
     game.stars = 3;
-    game.score = 2560;
-    game.stats = { damage: 214, cardsPlayed: 27, turns: 11, stagesCleared: 3 };
+    game.score = 7450;
+    game.stats = { damage: 386, cardsPlayed: 51, turns: 23, stagesCleared: 5 };
     spawnConfetti(game);
   } else if (which === 'lose') {
     game.screen = 'defeat';
-    game.foe = FOES[1];
-    game.score = 640;
-    game.stats = { damage: 74, cardsPlayed: 12, turns: 7, stagesCleared: 1 };
+    game.foe = FOES[2];
+    game.score = 1330;
+    game.stats = { damage: 158, cardsPlayed: 24, turns: 12, stagesCleared: 2 };
   }
   // 'title' needs nothing: a fresh game already opens on the title screen.
 }

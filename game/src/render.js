@@ -4,7 +4,7 @@
 // defeat screens. All art is original vector drawing — no image files.
 
 import { KIND_STYLE } from './cards.js';
-import { INTENT_STYLE, intentText } from './enemies.js';
+import { FOES, INTENT_STYLE, intentText } from './enemies.js';
 import { ENERGY_PER_TURN, PLAYER_MAX_HP } from './state.js';
 
 export const W = 1280;
@@ -235,6 +235,33 @@ function drawGlyph(ctx, glyph, x, y, s, color) {
       ctx.beginPath(); ctx.moveTo(-0.17 * s, 0.1 * s); ctx.lineTo(0, -0.09 * s); ctx.lineTo(0.17 * s, 0.1 * s); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, -0.09 * s); ctx.lineTo(0, 0.24 * s); ctx.stroke();
       break;
+    case 'thorns': // a shield ringed with spikes: touch it and bleed
+      drawShieldIcon(ctx, 0, 0, s * 0.78, color);
+      ctx.fillStyle = color;
+      for (const [dx, dy, a] of [[-0.42, -0.3, -2.4], [0, -0.52, -1.57], [0.42, -0.3, -0.7], [-0.48, 0.14, 3.14], [0.48, 0.14, 0]]) {
+        ctx.save(); ctx.translate(dx * s, dy * s); ctx.rotate(a);
+        ctx.beginPath(); ctx.moveTo(-0.07 * s, 0); ctx.lineTo(0.07 * s, 0); ctx.lineTo(0, -0.24 * s); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      break;
+    case 'overload': { // a bolt splitting a cracked sun: power that bites back
+      ctx.beginPath(); ctx.arc(0, 0, 0.3 * s, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = s * 0.06;
+      ctx.beginPath(); ctx.moveTo(-0.3 * s, -0.1 * s); ctx.lineTo(-0.08 * s, 0.02 * s); ctx.lineTo(-0.2 * s, 0.16 * s); ctx.lineTo(0.02 * s, 0.28 * s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0.12 * s, -0.28 * s); ctx.lineTo(0.05 * s, -0.08 * s); ctx.lineTo(0.22 * s, 0.05 * s); ctx.stroke();
+      drawBolt(ctx, 0, 0, s * 0.62, color);
+      break;
+    }
+    case 'banner': // a war banner on its pole, star at the hoist
+      ctx.lineWidth = s * 0.09;
+      ctx.beginPath(); ctx.moveTo(-0.3 * s, -0.46 * s); ctx.lineTo(-0.3 * s, 0.46 * s); ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(-0.3 * s, -0.44 * s); ctx.lineTo(0.34 * s, -0.44 * s);
+      ctx.quadraticCurveTo(0.2 * s, -0.28 * s, 0.34 * s, -0.12 * s);
+      ctx.lineTo(-0.3 * s, -0.12 * s); ctx.closePath(); ctx.fill();
+      drawStar(ctx, -0.02 * s, -0.28 * s, 0.13 * s, '#2b1a12');
+      break;
     default:
       ctx.beginPath(); ctx.arc(0, 0, 0.3 * s, 0, Math.PI * 2); ctx.fill();
   }
@@ -274,6 +301,57 @@ function drawKnightFoe(ctx, x, y, s) {
   ctx.beginPath(); ctx.arc(x - 0.2 * s, y - 0.02 * s, 0.045 * s, 0, Math.PI * 2); ctx.arc(x + 0.2 * s, y - 0.02 * s, 0.045 * s, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#5c6068';
   ctx.fillRect(x - 0.62 * s, y + 0.5 * s, 1.24 * s, 0.36 * s);
+}
+
+function drawWraith(ctx, x, y, s) {
+  // a hooded ash-ghost: torn cloak, no face but two ember eyes
+  ctx.fillStyle = '#4a3a5e';
+  ctx.beginPath();
+  ctx.moveTo(x, y - 0.62 * s);
+  ctx.quadraticCurveTo(x + 0.52 * s, y - 0.4 * s, x + 0.46 * s, y + 0.28 * s);
+  ctx.quadraticCurveTo(x + 0.3 * s, y + 0.16 * s, x + 0.26 * s, y + 0.52 * s);
+  ctx.quadraticCurveTo(x + 0.12 * s, y + 0.3 * s, x, y + 0.5 * s);
+  ctx.quadraticCurveTo(x - 0.12 * s, y + 0.3 * s, x - 0.26 * s, y + 0.52 * s);
+  ctx.quadraticCurveTo(x - 0.3 * s, y + 0.16 * s, x - 0.46 * s, y + 0.28 * s);
+  ctx.quadraticCurveTo(x - 0.52 * s, y - 0.4 * s, x, y - 0.62 * s);
+  ctx.fill();
+  ctx.fillStyle = '#241a33'; // the hood's hollow
+  ctx.beginPath(); ctx.ellipse(x, y - 0.28 * s, 0.27 * s, 0.32 * s, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#c99aff'; // ember eyes
+  ctx.beginPath(); ctx.arc(x - 0.11 * s, y - 0.3 * s, 0.05 * s, 0, Math.PI * 2); ctx.arc(x + 0.11 * s, y - 0.3 * s, 0.05 * s, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#4a3a5e'; ctx.lineWidth = 0.09 * s; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 0.44 * s, y + 0.05 * s); ctx.quadraticCurveTo(x - 0.66 * s, y + 0.2 * s, x - 0.6 * s, y + 0.38 * s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 0.44 * s, y + 0.05 * s); ctx.quadraticCurveTo(x + 0.66 * s, y + 0.2 * s, x + 0.6 * s, y + 0.38 * s); ctx.stroke();
+  ctx.fillStyle = '#e6ccff';
+  for (const dx of [-0.6, 0.6]) for (let f = 0; f < 3; f++)
+    ctx.fillRect(x + dx * s - 0.02 * s + f * 0.045 * s, y + 0.38 * s, 0.028 * s, 0.12 * s);
+}
+
+function drawGolem(ctx, x, y, s) {
+  // a cinder golem: slab shoulders, thorn spikes, lava in the cracks
+  ctx.fillStyle = '#6b5a4a';
+  ctx.beginPath(); // torso slab
+  ctx.moveTo(x - 0.52 * s, y + 0.55 * s); ctx.lineTo(x - 0.42 * s, y - 0.12 * s);
+  ctx.lineTo(x + 0.42 * s, y - 0.12 * s); ctx.lineTo(x + 0.52 * s, y + 0.55 * s);
+  ctx.closePath(); ctx.fill();
+  ctx.fillRect(x - 0.78 * s, y - 0.3 * s, 0.34 * s, 0.62 * s); // left arm
+  ctx.fillRect(x + 0.44 * s, y - 0.3 * s, 0.34 * s, 0.62 * s); // right arm
+  ctx.fillStyle = '#57463a';
+  ctx.fillRect(x - 0.24 * s, y - 0.52 * s, 0.48 * s, 0.42 * s); // head block
+  ctx.fillStyle = '#ff7a3c'; // furnace eyes
+  ctx.fillRect(x - 0.15 * s, y - 0.36 * s, 0.09 * s, 0.05 * s);
+  ctx.fillRect(x + 0.06 * s, y - 0.36 * s, 0.09 * s, 0.05 * s);
+  ctx.strokeStyle = '#ff6a2a'; ctx.lineWidth = 0.035 * s; // lava cracks
+  ctx.beginPath(); ctx.moveTo(x - 0.2 * s, y - 0.05 * s); ctx.lineTo(x - 0.05 * s, y + 0.14 * s); ctx.lineTo(x - 0.16 * s, y + 0.34 * s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 0.24 * s, y + 0.02 * s); ctx.lineTo(x + 0.12 * s, y + 0.2 * s); ctx.lineTo(x + 0.26 * s, y + 0.4 * s); ctx.stroke();
+  ctx.fillStyle = '#8a7a63'; // the thornback: spikes along shoulders and arms
+  for (const [dx, dy, len] of [[-0.5, -0.34, 0.3], [-0.2, -0.44, 0.36], [0.12, -0.44, 0.36], [0.42, -0.34, 0.3], [-0.68, -0.32, 0.24], [0.62, -0.32, 0.24]]) {
+    ctx.beginPath();
+    ctx.moveTo(x + (dx - 0.06) * s, y + dy * s);
+    ctx.lineTo(x + (dx + 0.06) * s, y + dy * s);
+    ctx.lineTo(x + dx * s, y + (dy - len) * s);
+    ctx.closePath(); ctx.fill();
+  }
 }
 
 function drawDragon(ctx, x, y, s, flash, charge = false) {
@@ -347,8 +425,10 @@ export function drawCard(ctx, card, x, y, w, h, opts = {}) {
   ctx.save();
   ctx.translate(x + w / 2, y + h / 2 - lift);
   if (opts.rot) ctx.rotate(opts.rot);
+  if (opts.scale) ctx.scale(opts.scale, opts.scale);
   ctx.translate(-w / 2, -h / 2);
-  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
+  ctx.shadowColor = opts.glow ? 'rgba(255,190,60,.85)' : 'rgba(0,0,0,.5)';
+  ctx.shadowBlur = opts.glow ? 26 : 14; ctx.shadowOffsetY = 5;
   rr(ctx, 0, 0, w, h, 14);
   ctx.fillStyle = opts.dim ? '#9a8d7a' : '#f3e6cf'; ctx.fill();
   ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
@@ -380,11 +460,16 @@ export function drawCard(ctx, card, x, y, w, h, opts = {}) {
   const bigLabel = card.kind === 'attack' ? (card.pierce ? `PIERCE ${card.power}`
       : card.lifesteal ? `DRAIN ${card.power}`
       : `HIT ${card.power}${card.hits ? ` x${card.hits}` : ''}`)
-    : card.kind === 'guard' ? `BLOCK ${card.power}`
+    : card.kind === 'guard' ? (card.thorns ? `BLOCK ${card.power}·TH${card.thorns}` : `BLOCK ${card.power}`)
     : card.kind === 'curse' ? `BURN ${card.burn}`
+    : card.strength ? `STR +${card.strength}`
     : card.id === 'duellists-step' ? '+1 ENERGY'
     : card.draw ? `DRAW ${card.draw}` : `HEAL ${card.power}`;
-  text(ctx, bigLabel, w / 2, 152, 25, style.band);
+  // the big label shrinks to fit the card, like the name does
+  ctx.font = 'bold 25px Georgia, serif';
+  const bigW = ctx.measureText(bigLabel).width;
+  const bigSize = bigW > w - 14 ? 25 * (w - 14) / bigW : 25;
+  text(ctx, bigLabel, w / 2, 152, bigSize, style.band);
   // rules text, wrapped
   ctx.fillStyle = '#4a3826';
   ctx.font = '13.5px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -423,6 +508,14 @@ const BADGE_ICONS = {
   burn: (ctx, x, y) => drawFlame(ctx, x, y, 19, '#b678e8', '#e6ccff'),
   block: (ctx, x, y) => drawShieldIcon(ctx, x, y, 19, '#5db4ff'),
   strength: (ctx, x, y) => drawSwordIcon(ctx, x, y, 20, '#e8b23a'),
+  thorns: (ctx, x, y) => {
+    ctx.fillStyle = '#a8d94e';
+    for (const a of [-0.7, 0, 0.7]) {
+      ctx.save(); ctx.translate(x, y + 5); ctx.rotate(a);
+      ctx.beginPath(); ctx.moveTo(-3.4, 0); ctx.lineTo(3.4, 0); ctx.lineTo(0, -13); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  },
 };
 
 // Draws a row of badges for whichever statuses are live; align 'center'
@@ -527,19 +620,43 @@ function drawArena(ctx, game) {
 // ---------- screens ----------
 function drawTitle(ctx, game) {
   drawArena(ctx, game);
-  drawDragon(ctx, 1005, 300, 210, false);
-  drawPlayerKnight(ctx, 235, 330, 130);
-  text(ctx, 'EMBERFALL', 640, 148, 96, '#ffd23c');
-  text(ctx, 'D U E L S', 640, 232, 44, '#ff8a5c');
-  text(ctx, 'A hand-drawn card battler. Out-read the foe, chain your combo, fell the dragon.', 640, 292, 21, '#e8d9bd');
+  // poster composition: a halo of ember-light behind the dragon, the two
+  // duelists facing off under the masthead, the climb drawn as a route
+  const halo = ctx.createRadialGradient(1005, 290, 30, 1005, 290, 330);
+  halo.addColorStop(0, 'rgba(255,130,40,.30)'); halo.addColorStop(1, 'rgba(255,130,40,0)');
+  ctx.fillStyle = halo; ctx.fillRect(640, 0, 640, 640);
+  drawDragon(ctx, 1005, 300, 215, false);
+  drawPlayerKnight(ctx, 235, 330, 132);
+  // masthead with gold rules
+  ctx.fillStyle = '#ffd23c';
+  ctx.fillRect(340, 66, 600, 3); ctx.fillRect(340, 262, 600, 3);
+  ctx.fillRect(430, 76, 420, 1.5); ctx.fillRect(430, 252, 420, 1.5);
+  text(ctx, 'EMBERFALL', 640, 140, 98, '#ffd23c');
+  text(ctx, 'D U E L S', 640, 224, 46, '#ff8a5c');
+  text(ctx, 'A hand-drawn card battler. Out-read the foe, chain your combo, fell the dragon.', 640, 300, 21, '#e8d9bd');
   const feats = [
-    ['18 original cards', '#ff7a3c'], ['3 foes who telegraph every move', '#5db4ff'],
-    ['Burn, Block, Pierce, Drain and combo chains', '#c99aff'],
+    ['21 original cards', '#ff7a3c'], ['5 foes who telegraph every move', '#5db4ff'],
+    ['Burn, Block, Pierce, Drain, Thorns and combo chains', '#c99aff'],
   ];
   feats.forEach(([f, c], i) => {
-    drawFlame(ctx, 402, 352 + i * 40, 20, c, '#ffd23c');
-    text(ctx, f, 424, 352 + i * 40, 20, '#e8d9bd', 'left');
+    drawFlame(ctx, 402, 344 + i * 36, 20, c, '#ffd23c');
+    text(ctx, f, 424, 344 + i * 36, 20, '#e8d9bd', 'left');
   });
+  // the climb as a route: five lit nodes from the gate to the dragon
+  const route = ['IMP', 'WRAITH', 'KNIGHT', 'GOLEM', 'DRAGON'];
+  const rx0 = 330, rx1 = 950, ry = 492;
+  ctx.strokeStyle = 'rgba(255,178,84,.55)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(rx0, ry); ctx.lineTo(rx1, ry); ctx.stroke();
+  route.forEach((name, i) => {
+    const nx = rx0 + (i * (rx1 - rx0)) / (route.length - 1);
+    const last = i === route.length - 1;
+    ctx.beginPath(); ctx.arc(nx, ry, last ? 17 : 13, 0, Math.PI * 2);
+    ctx.fillStyle = last ? '#c33d21' : '#3a2413'; ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffd23c'; ctx.stroke();
+    drawFlame(ctx, nx, ry, last ? 19 : 15, '#ff7a3c', '#ffd23c');
+    text(ctx, name, nx, ry + 32, 13, last ? '#ffb59d' : '#a68d64');
+  });
+  text(ctx, 'THE FIVE-STAGE CLIMB', 640, ry - 34, 14, '#a68d64');
   const b = UI.startButton;
   const pulse = 1 + Math.sin(game.time / 300) * 0.012;
   ctx.save();
@@ -563,6 +680,15 @@ function drawBattle(ctx, game) {
   text(ctx, game.message, 44, 72, 16.5, '#c9b18a', 'left', false);
   text(ctx, `SCORE ${game.score}`, 1236, 40, 25, '#ffd23c', 'right');
   text(ctx, `TURN ${game.turn}`, 1236, 72, 16.5, '#c9b18a', 'right');
+  // the climb at a glance: one pip per stage, gold behind, lit ahead
+  FOES.forEach((f, i) => {
+    const px = 640 + (i - (FOES.length - 1) / 2) * 30;
+    ctx.beginPath(); ctx.arc(px, 38, i === game.stageIndex ? 9 : 7, 0, Math.PI * 2);
+    ctx.fillStyle = i < game.stageIndex ? '#ffd23c' : i === game.stageIndex ? '#ff7a3c' : '#3a2413';
+    ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#ffd23c'; ctx.stroke();
+  });
+  text(ctx, `STAGE ${game.stageIndex + 1} OF ${FOES.length}`, 640, 66, 13, '#a68d64');
 
   // foe hand: face-down cards, count matches the foe's hand size
   for (let i = 0; i < foe.handSize; i++) {
@@ -577,6 +703,8 @@ function drawBattle(ctx, game) {
   const charging = !!(intent && intent.intent === 'attack' && intent.value + game.foeStrength >= 14);
   if (foe.portrait === 'dragon') drawDragon(ctx, 640, 268, 205, flash, charging);
   else if (foe.portrait === 'knight') drawKnightFoe(ctx, 640, 262, 190);
+  else if (foe.portrait === 'wraith') drawWraith(ctx, 640, 262, 185);
+  else if (foe.portrait === 'golem') drawGolem(ctx, 640, 262, 195);
   else drawImp(ctx, 640, 262, 170);
 
   // foe name + HP
@@ -588,6 +716,7 @@ function drawBattle(ctx, game) {
   if (game.foeBurn > 0) foeBadges.push({ icon: 'burn', label: `BURN x${game.foeBurn}`, color: '#c99aff' });
   if (game.foeBlock > 0) foeBadges.push({ icon: 'block', label: `BLOCK ${game.foeBlock}`, color: '#5db4ff' });
   if (game.foeStrength > 0) foeBadges.push({ icon: 'strength', label: `STR +${game.foeStrength}`, color: '#e8b23a' });
+  if (foe.thorns) foeBadges.push({ icon: 'thorns', label: `THORNS ${foe.thorns}`, color: '#a8d94e' });
   statusRow(ctx, 640, 490, foeBadges, 'center');
 
   // intent badge: the foe's next move, big and readable
@@ -618,6 +747,8 @@ function drawBattle(ctx, game) {
   const playerBadges = [];
   if (game.playerBlock > 0) playerBadges.push({ icon: 'block', label: `BLOCK ${game.playerBlock}`, color: '#5db4ff' });
   if (game.playerBurn > 0) playerBadges.push({ icon: 'burn', label: `BURN x${game.playerBurn}`, color: '#c99aff' });
+  if (game.playerThorns > 0) playerBadges.push({ icon: 'thorns', label: `THORNS ${game.playerThorns}`, color: '#a8d94e' });
+  if (game.playerStrength > 0) playerBadges.push({ icon: 'strength', label: `STR +${game.playerStrength}`, color: '#e8b23a' });
   statusRow(ctx, 330, 518, playerBadges, 'left');
 
   // energy orbs
@@ -651,24 +782,51 @@ function drawBattle(ctx, game) {
   ctx.lineWidth = 2.5; ctx.strokeStyle = '#e8b23a'; ctx.stroke();
   text(ctx, 'END TURN', eb.x + eb.w / 2, eb.y + eb.h / 2 + 1, 21, '#ffd23c');
 
-  // the hand
+  // the hand: the hovered card is drawn last, lifted, enlarged and lit,
+  // so it pops clear of the fan exactly like a held card should
   const layout = handLayout(game.hand.length);
+  let hoverDraw = null;
   game.hand.forEach((card, i) => {
     const pos = layout[i];
-    const hover = game.hoverUid === card.uid;
+    if (game.hoverUid === card.uid) { hoverDraw = () => drawCard(ctx, card, pos.x, pos.y, pos.w, pos.h, {
+      rot: 0, lift: 34, scale: 1.14, glow: true, dim: !game.flyCard && card.cost > game.energy,
+    }); return; }
     drawCard(ctx, card, pos.x, pos.y, pos.w, pos.h, {
-      rot: pos.rot, lift: hover ? 26 : 0, dim: !game.flyCard && card.cost > game.energy,
+      rot: pos.rot, dim: !game.flyCard && card.cost > game.energy,
     });
   });
+  if (hoverDraw) hoverDraw();
 
-  // the card in flight toward the foe: rises from the hand, swelling mid-way
+  // the card in flight toward the foe: rises from the hand, swelling
+  // mid-way, with two fading afterimages trailing behind it
   if (game.flyCard) {
     const k = game.flyCard.t / game.flyCard.life;
+    for (const [lag, alpha] of [[0.13, 0.10], [0.065, 0.18]]) {
+      if (k - lag < 0) continue;
+      const gy = 665 - 405 * (k - lag);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      drawCard(ctx, game.flyCard.card, 640 - CARD_W / 2, gy - CARD_H / 2, CARD_W, CARD_H, {});
+      ctx.restore();
+    }
     const cy = 665 - 405 * k;
     const scale = 1 + 0.3 * Math.sin(k * Math.PI);
     ctx.save();
     ctx.translate(640, cy); ctx.scale(scale, scale); ctx.translate(-640, -cy);
     drawCard(ctx, game.flyCard.card, 640 - CARD_W / 2, cy - CARD_H / 2, CARD_W, CARD_H, {});
+    ctx.restore();
+  }
+
+  // impact sparks, streaking outward from the last hits
+  for (const s of game.sparks) {
+    const kk = s.t / s.life;
+    ctx.save();
+    ctx.globalAlpha = 1 - kk;
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.size; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y);
+    ctx.lineTo(s.x - s.vx * 0.05, s.y - s.vy * 0.05);
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -697,21 +855,40 @@ function drawEndPanel(ctx, game, won) {
     ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot);
     ctx.fillStyle = c.color; ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); ctx.restore();
   }
-  rr(ctx, 340, 108, 600, 512, 18);
+  rr(ctx, 340, 96, 600, 536, 18);
   ctx.fillStyle = 'rgba(22,12,7,.93)'; ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = won ? '#ffd23c' : '#8a4a3a'; ctx.stroke();
   if (won) {
-    drawDragon(ctx, 640, 235, 60, false);
-    text(ctx, 'VICTORY!', 640, 330, 62, '#ffd23c');
-    for (let i = 0; i < 3; i++) drawStar(ctx, 560 + i * 80, 396, 30, i < game.stars ? '#ffd23c' : '#54452c');
-    text(ctx, 'The Ashen Dragon falls. Emberfall is quiet again.', 640, 448, 18, '#e8d9bd');
+    drawDragon(ctx, 640, 225, 60, false);
+    text(ctx, 'VICTORY!', 640, 318, 62, '#ffd23c');
+    for (let i = 0; i < 3; i++) drawStar(ctx, 560 + i * 80, 382, 30, i < game.stars ? '#ffd23c' : '#54452c');
+    text(ctx, 'The Ashen Dragon falls. Emberfall is quiet again.', 640, 430, 18, '#e8d9bd');
+    // the spoils of the climb: coin, crown and a rank for the run
+    const spoils = [['coin', '480 GOLD'], ['crown', 'EMBER CROWN'], ['flame', 'DRAGON HOARD']];
+    spoils.forEach(([icon, label], i) => {
+      const sx = 452 + i * 188;
+      if (icon === 'coin') {
+        ctx.fillStyle = '#e8b23a';
+        ctx.beginPath(); ctx.arc(sx - 52, 470, 11, 0, Math.PI * 2); ctx.arc(sx - 40, 476, 9, 0, Math.PI * 2); ctx.arc(sx - 60, 477, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#8a5f10';
+        ctx.beginPath(); ctx.arc(sx - 52, 470, 4.5, 0, Math.PI * 2); ctx.fill();
+      } else if (icon === 'crown') {
+        ctx.fillStyle = '#ffd23c';
+        ctx.beginPath();
+        ctx.moveTo(sx - 66, 478); ctx.lineTo(sx - 66, 458); ctx.lineTo(sx - 56, 468); ctx.lineTo(sx - 48, 454);
+        ctx.lineTo(sx - 40, 468); ctx.lineTo(sx - 32, 458); ctx.lineTo(sx - 32, 478); ctx.closePath(); ctx.fill();
+      } else {
+        drawFlame(ctx, sx - 50, 468, 26, '#ff7a3c', '#ffd23c');
+      }
+      text(ctx, label, sx - 22, 470, 15, '#e8d9bd', 'left');
+    });
   } else {
     drawShieldIcon(ctx, 640, 218, 92, '#6b4a3a');
     ctx.strokeStyle = '#2b1a12'; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.moveTo(612, 178); ctx.lineTo(640, 214); ctx.lineTo(626, 238); ctx.lineTo(664, 268); ctx.stroke();
     text(ctx, 'YOU FELL', 640, 330, 62, '#ff8a5c');
     text(ctx, `The ${game.foe ? game.foe.name : 'foe'} keeps the gate — this time.`, 640, 396, 18, '#e8d9bd');
-    text(ctx, `Stages cleared: ${game.stats.stagesCleared} of 3`, 640, 448, 18, '#c9b18a');
+    text(ctx, `Stages cleared: ${game.stats.stagesCleared} of ${FOES.length}`, 640, 448, 18, '#c9b18a');
   }
   const rows = [
     ['Damage dealt', game.stats.damage],
@@ -719,10 +896,11 @@ function drawEndPanel(ctx, game, won) {
     ['Turns taken', game.stats.turns],
   ];
   rows.forEach(([label, v], i) => {
-    text(ctx, label, 470, 492 + i * 30, 17, '#a68d64', 'left', false);
-    text(ctx, String(v), 810, 492 + i * 30, 17, '#e8d9bd', 'right');
+    text(ctx, label, 470, 506 + i * 28, 17, '#a68d64', 'left', false);
+    text(ctx, String(v), 810, 506 + i * 28, 17, '#e8d9bd', 'right');
   });
-  text(ctx, `SCORE ${game.score}`, 640, 492 + rows.length * 30 + 8, 30, '#ffd23c');
+  const rank = game.stars >= 3 ? 'S' : game.stars === 2 ? 'A' : 'B';
+  text(ctx, won ? `SCORE ${game.score} · DUEL RANK ${rank}` : `SCORE ${game.score}`, 640, 506 + rows.length * 28 + 14, 28, '#ffd23c');
   const b = UI.againButton;
   b.y = 644;
   rr(ctx, b.x, b.y, b.w, b.h, 12);

@@ -1,5 +1,6 @@
 // state.js — the Emberfall battle engine: turns, energy, combo, burning,
-// block, enemy intents and the win/lose flow across the three-stage climb.
+// block, thorns, strength, enemy intents and the win/lose flow across the
+// five-stage climb.
 // It owns no drawing (render.js reads the state) and no sound files
 // (audio.js is called for each event). All randomness flows through one
 // seeded generator so a run — and a staged screenshot — is reproducible.
@@ -32,11 +33,12 @@ export function createGame(seed = 20261218) {
     stageIndex: 0,
     foe: null, foeHp: 0, foeBlock: 0, foeBurn: 0, foeStrength: 0, intent: null,
     playerHp: PLAYER_MAX_HP, playerBlock: 0, playerBurn: 0,
+    playerThorns: 0, playerStrength: 0,
     energy: ENERGY_PER_TURN, combo: 0, turn: 1,
     deck: [], hand: [], discard: [],
     score: 0, stars: 0, foeFlash: 0,
     stats: { damage: 0, cardsPlayed: 0, turns: 0, stagesCleared: 0 },
-    floats: [], flyCard: null, confetti: [], shake: 0,
+    floats: [], sparks: [], flyCard: null, confetti: [], shake: 0,
     banner: null, pending: [], hoverUid: null, message: '',
   };
 }
@@ -61,6 +63,7 @@ export function startRun(game) {
   game.screen = 'battle';
   game.playerHp = PLAYER_MAX_HP;
   game.playerBlock = 0; game.playerBurn = 0;
+  game.playerThorns = 0; game.playerStrength = 0;
   game.score = 0;
   game.stats = { damage: 0, cardsPlayed: 0, turns: 0, stagesCleared: 0 };
   game.deck = shuffle(buildStarterDeck(), game.rand);
@@ -73,6 +76,7 @@ export function startStage(game, index) {
   game.foe = FOES[index];
   game.foeHp = game.foe.maxHp;
   game.foeBlock = 0; game.foeBurn = 0; game.foeStrength = 0;
+  game.playerThorns = 0; // the ward does not carry across the gate
   game.turn = 1;
   game.message = game.foe.taunt;
   game.intent = chooseIntent(game.foe, game.rand);
@@ -102,7 +106,7 @@ export function startPlayerTurn(game, first = false) {
     game.playerBurn -= 1;
     sfx.burn();
   }
-  if (!first) game.playerBlock = 0;
+  if (!first) { game.playerBlock = 0; game.playerThorns = 0; } // wards last one round
   drawCards(game, Math.max(0, HAND_SIZE - game.hand.length));
   game.banner = { text: 'YOUR TURN', t: 0, life: 900 };
   sfx.turn();
@@ -129,12 +133,28 @@ export function playCard(game, uid) {
   return true;
 }
 
-// One hit against the foe. A piercing hit skips Block entirely; either way
-// the damage that actually lands is returned, so Drain can feed on it.
+// A burst of impact sparks at a point — pure decoration for render.js,
+// but it leaves a visible trace in a frozen screenshot of a landed hit.
+export function spawnSparks(game, x, y, count = 9, color = '#ffb347') {
+  for (let i = 0; i < count; i++) {
+    const a = game.rand() * Math.PI * 2;
+    const sp = 60 + game.rand() * 190;
+    game.sparks.push({
+      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60,
+      t: 0, life: 380 + game.rand() * 320, color, size: 2 + game.rand() * 2.5,
+    });
+  }
+}
+
+// One hit against the foe. The Banner's Strength sharpens every hit. A
+// piercing hit skips Block entirely; either way the damage that actually
+// lands is returned, so Drain can feed on it. A thorned foe (the Golem)
+// answers every landed hit with damage back at the player.
 function strikeFoe(game, amount, pierce = false) {
-  const blocked = pierce ? 0 : Math.min(game.foeBlock, amount);
+  const total = amount + game.playerStrength;
+  const blocked = pierce ? 0 : Math.min(game.foeBlock, total);
   game.foeBlock -= blocked;
-  const through = amount - blocked;
+  const through = total - blocked;
   game.foeHp -= through;
   game.stats.damage += through;
   game.score += through * 10;
@@ -143,6 +163,12 @@ function strikeFoe(game, amount, pierce = false) {
     floatText(game, FOE_ANCHOR, `-${through}`, through >= 12 ? '#ffd23c' : '#ff8a5c', through >= 12 ? 54 : 42);
     game.shake = through >= 12 ? 320 : 160;
     game.foeFlash = 170;
+    spawnSparks(game, FOE_ANCHOR.x, FOE_ANCHOR.y, through >= 12 ? 14 : 8);
+    if (game.foe.thorns) {
+      game.playerHp -= game.foe.thorns;
+      floatText(game, PLAYER_ANCHOR, `THORNS -${game.foe.thorns}`, '#a8d94e', 26);
+      spawnSparks(game, PLAYER_ANCHOR.x, PLAYER_ANCHOR.y, 5, '#a8d94e');
+    }
   }
   sfx.hit(through >= 12);
   return through;
@@ -164,17 +190,32 @@ function resolveCard(game, card) {
           sfx.heal();
         }
       }
+      if (card.selfHarm) { // Overload: the recoil is paid in your own blood
+        game.playerHp -= card.selfHarm;
+        floatText(game, PLAYER_ANCHOR, `-${card.selfHarm} RECOIL`, '#ff6b5c', 30);
+        game.shake = Math.max(game.shake, 200);
+      }
+      if (checkDefeat(game)) break; // thorns or recoil may have ended the run
       if (card.burn) { game.foeBurn += card.burn; floatText(game, FOE_ANCHOR, `BURNING +${card.burn}`, '#c99aff', 28); }
       break;
     }
     case 'guard':
       game.playerBlock += card.power;
       floatText(game, PLAYER_ANCHOR, `+${card.power} BLOCK`, '#5db4ff', 34);
+      if (card.thorns) { // Thornmail: the ward bites back until your next turn
+        game.playerThorns = Math.max(game.playerThorns, card.thorns);
+        floatText(game, PLAYER_ANCHOR, `THORNS ${card.thorns}`, '#a8d94e', 28);
+      }
       if (card.draw) { drawCards(game, card.draw); floatText(game, PLAYER_ANCHOR, `DRAW ${card.draw}`, '#8fe06a', 28); }
       sfx.block();
       break;
     case 'skill':
       if (card.draw) { drawCards(game, card.draw); floatText(game, PLAYER_ANCHOR, `DRAW ${card.draw}`, '#8fe06a', 30); }
+      else if (card.strength) { // the Banner: every later hit lands harder
+        game.playerStrength += card.strength;
+        floatText(game, PLAYER_ANCHOR, `STR +${card.strength}`, '#e8b23a', 32);
+        sfx.turn();
+      }
       else if (card.id === 'duellists-step') { game.energy += 1; drawCards(game, 1); floatText(game, PLAYER_ANCHOR, '+1 ENERGY', '#8fe06a', 30); }
       else {
         game.playerHp = Math.min(PLAYER_MAX_HP, game.playerHp + card.power);
@@ -216,6 +257,14 @@ function resolveIntent(game) {
       if (blocked > 0) floatText(game, PLAYER_ANCHOR, `BLOCKED ${blocked}`, '#5db4ff', 26);
       if (through > 0) { floatText(game, PLAYER_ANCHOR, `-${through}`, '#ff6b5c', 44); game.shake = 260; }
       sfx.hit(through >= 10);
+      if (game.playerThorns > 0) { // Thornmail answers the swing, hit or blocked
+        game.foeHp -= game.playerThorns;
+        game.stats.damage += game.playerThorns;
+        game.score += game.playerThorns * 10;
+        floatText(game, FOE_ANCHOR, `THORNS -${game.playerThorns}`, '#a8d94e', 30);
+        spawnSparks(game, FOE_ANCHOR.x, FOE_ANCHOR.y, 7, '#a8d94e');
+        sfx.hit(false);
+      }
     } else if (intent.intent === 'defend') {
       game.foeBlock += intent.value;
       floatText(game, FOE_ANCHOR, `+${intent.value} BLOCK`, '#5db4ff', 30);
@@ -257,7 +306,7 @@ function checkStageCleared(game) {
   } else {
     const next = game.stageIndex + 1;
     game.banner = { text: 'STAGE CLEAR!', t: 0, life: 1300 };
-    game.playerHp = Math.min(PLAYER_MAX_HP, game.playerHp + 8);
+    game.playerHp = Math.min(PLAYER_MAX_HP, game.playerHp + 12); // a breather between stages
     game.pending.push({ delay: 1200, run: () => startStage(game, next) });
   }
   return true;
@@ -294,6 +343,12 @@ export function update(game, dtMs) {
   game.pending = game.pending.filter((p) => p.delay > 0);
   for (const p of due) p.run();
   game.floats = game.floats.filter((f) => (f.t += dtMs) < f.life);
+  for (const s of game.sparks) { // sparks fly out, drag, and fall
+    s.t += dtMs;
+    s.x += s.vx * dt; s.y += s.vy * dt;
+    s.vy += 340 * dt; s.vx *= 0.985;
+  }
+  game.sparks = game.sparks.filter((s) => s.t < s.life);
   if (game.flyCard && (game.flyCard.t += dtMs) >= game.flyCard.life) game.flyCard = null;
   if (game.banner && (game.banner.t += dtMs) >= game.banner.life) game.banner = null;
   if (game.shake > 0) game.shake = Math.max(0, game.shake - dtMs);
